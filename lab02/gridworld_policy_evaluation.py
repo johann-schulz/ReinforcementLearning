@@ -30,9 +30,20 @@ from matplotlib.colors import PowerNorm
 # ---------------------------------------------------------------------------
 # Umgebung
 # ---------------------------------------------------------------------------
-N = 130                              # Grid ist N x N
+N = 100                              # Grid ist N x N
 STATES = list(range(1, N * N + 1))  # 1 ... 169
-GOAL = N * N                        # 169
+
+# Mehrere Terminal States. Positionen als Anteil (Zeile, Spalte) von N,
+# damit sie bei jeder Grid-Groesse sinnvoll verteilt sind.
+GOAL_POSITIONS = [
+    (1.00, 1.00),   # Ecke unten rechts (urspruengliches Ziel)
+    (0.20, 0.25),   # oben links
+    (0.10, 0.85),   # oben rechts
+    (0.50, 0.45),   # Mitte ...
+    (0.58, 0.55),   # ... mit einem nahen Nachbarn (Hoefe ueberlappen)
+    (0.85, 0.12),   # unten links
+]
+GOALS = {int(r * (N - 1)) * N + int(c * (N - 1)) + 1 for r, c in GOAL_POSITIONS}
 ACTIONS = ["North", "South", "East", "West"]
 
 
@@ -58,7 +69,7 @@ def possible_next_states(s, a):
 
 def reward(s, a, s_next):
     """+1 beim Betreten des Ziels, sonst -1."""
-    if s_next == GOAL:
+    if s_next in GOALS:
         return 1.0
     return -1.0
 
@@ -81,7 +92,7 @@ def policy_evaluation(epsilon, lam):
     while True:
         # 5: for s in S
         for s in STATES:
-            if s == GOAL:
+            if s in GOALS:
                 continue  # Terminal State: Wert bleibt 0
             # 6
             Return = 0.0
